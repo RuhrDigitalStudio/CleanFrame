@@ -1,44 +1,32 @@
 # CleanFrame
 
-Eine aufgeräumte Quellenübersicht für Apple TV an HDMI 1 und Switch oder Wii
-an HDMI 3. Im Q60B-Aufbau bleibt HDMI 2 für die Sonos Beam reserviert.
+A focused HDMI source menu for Apple TV on HDMI 1 and Switch or Wii on HDMI 3. In the Q60B setup, HDMI 2 is reserved for the Sonos Beam.
 
-| Projekt | Was du ausprobieren kannst | Voraussetzungen und Start |
+| Project | What you can try | Setup |
 | --- | --- | --- |
-| **CleanFrame HDMI** | Tizen-App für HDMI-Quellenwahl, Vollbild und Rückkehr zur Übersicht | [App bauen, signieren und installieren](targets/samsung-tv/README.md) |
-| **CleanFrame OS** | Eigenständige ARM-Linux-Oberfläche mit Quellenwahl, Bild und Ton. Lokal mit QEMU getestet. | [OS bauen, starten und testen](docs/CleanFrame-OS.md) |
+| **CleanFrame HDMI** | Tizen TV app for source selection, full-screen HDMI and returning to the menu. English and German builds are available. | [Build, sign and install the app](targets/samsung-tv/README.md) |
+| **CleanFrame OS** | Standalone ARM Linux with a native source menu and picture and sound controls. Tested locally in QEMU. | [Build, run and test the OS](docs/CleanFrame-OS.md) |
 
 ## CleanFrame HDMI
 
-![CleanFrame HDMI mit den Quellen Apple TV und Switch/Wii](docs/images/app-quellen.png)
+![English CleanFrame HDMI source menu with Apple TV and Switch or Wii](docs/images/app-quellen.png)
 
-*Browser-Aufnahme der App mit nachgebildeten Tizen-Schnittstellen.*
+*Browser test of the app using simulated Tizen APIs.*
+
+[German app screenshot](docs/images/app-sources-de.png) · [App downloads](https://github.com/RuhrDigitalStudio/CleanFrame/releases)
 
 ## CleanFrame OS
 
-![CleanFrame OS mit Quellenwahl und Bild-/Ton-Einstellungen](docs/images/os-quellen.png)
+![CleanFrame OS source menu in QEMU](docs/images/os-quellen.png)
 
-*Bildschirmaufnahme des ARMv7-QEMU-Gasts.*
+*ARMv7 QEMU screenshot. The current OS prototype uses German on-screen labels.*
 
-[Bild-Einstellungen](docs/images/os-bild.png) ·
-[Ton-Einstellungen](docs/images/os-ton.png) ·
-[Virtueller HDMI-Eingang](docs/images/os-hdmi.png)
+[Picture settings](docs/images/os-bild.png) · [Sound settings](docs/images/os-ton.png) · [Virtual HDMI input](docs/images/os-hdmi.png)
 
-## Ziel am Q60B
+## Q60B development goal
 
-CleanFrame OS soll die Quellenübersicht schneller bereitstellen und die
-Quellen schneller wechseln als Tizen. Zum Vergleich gehören ein sichtbares
-HDMI-Bild und der erste Ton aus der Beam. Die Entwicklung verwendet
-reproduzierbare Emulatorprüfungen. Ein Start auf der Nike-L-Platine, der
-Rückweg nach einem frühen Bootfehler und Sonos-eARC unter CleanFrame OS
-stehen noch aus. [Hardwarestand und offene Prüfungen](targets/q60b/README.md)
+CleanFrame OS aims to make the source menu ready and switch HDMI sources faster than Tizen. The comparison measures first visible HDMI picture and first sound from the Beam. Native boot on the Nike-L board, recovery from an early boot failure and physical Sonos eARC under CleanFrame OS remain unverified. [Q60B status and prerequisites](targets/q60b/README.md)
 
-## Quellcode und Hinweise
+## Source code and third-party notices
 
-Die App liegt in [`targets/samsung-tv/app`](targets/samsung-tv/app).
-Die native Oberfläche liegt in [`ui`](ui), der Linux-A/V-Build in
-[`targets/linux-av`](targets/linux-av). Herstellerabbilder, Signaturschlüssel
-und private Gerätedaten gehören in lokale Arbeitsordner. Die
-[Lizenzhinweise](licenses/README.md) nennen die eingebundenen Komponenten.
-Eine gemeinsame Lizenz für den eigenen CleanFrame-Code ist in diesem
-Entwicklungsstand noch festzulegen.
+The Tizen app is in [`targets/samsung-tv/app`](targets/samsung-tv/app), the native UI in [`ui`](ui), and the Linux A/V build in [`targets/linux-av`](targets/linux-av). This repository provides source code, build and test procedures, and UI screenshots. Keep firmware, hardware dumps, private device information and signing profiles outside the repository. See the [third-party notices](licenses/README.md). A license for the original CleanFrame code has yet to be selected.

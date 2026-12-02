@@ -1,25 +1,21 @@
-# CleanFrame HDMI für Samsung Tizen
+# CleanFrame HDMI for Samsung Tizen
 
-Version **0.1.1**, Paketkennung `CFHdmiLab1.Viewer`, Tizen-TV-Profil ab
-Version 6.5. Das Widget zeigt HDMI 1 und HDMI 3 als zwei Karten. Es verwendet
-`systeminfo` zur Quellenerkennung und `tvwindow` zum Umschalten. Die
-Fernbedienung und der gewählte Tizen-Tonausgang regeln die Beam.
+Version **0.1.1**, application ID `CFHdmiLab1.Viewer`, Samsung TV profile with Tizen 6.5 or later. The widget discovers the HDMI ports through `systeminfo` and uses `tvwindow` for full-screen video. The Samsung remote and the configured TV audio output control the Beam.
 
-![Hinweis bei fehlendem HDMI-Signal im Browser-Test](../../docs/images/app-kein-signal.png)
+![No HDMI signal screen in the English browser test](../../docs/images/app-kein-signal.png)
 
-## Lokal bauen und prüfen
+## Build and test
 
-Im Repository-Stamm. Python 3 erstellt das unsignierte Archiv. Node.js führt
-die zwei Tests mit nachgebildeten Schnittstellen aus.
+Use Python 3 to package either locale from the repository root. Both builds share the same application ID, so install one language at a time.
 
 ```sh
-python targets/samsung-tv/package.py
+python targets/samsung-tv/package.py --language en
+python targets/samsung-tv/package.py --language de
 node targets/samsung-tv/tests/test-tv-backend.cjs
 node targets/samsung-tv/tests/test-ui.cjs
 ```
 
-Das Paket entsteht unter `out/samsung-tv/CleanFrame-HDMI-0.1.1-unsigned.wgt`.
-Für den Browser-Test im Repository-Stamm:
+The unsigned widgets are written to `out/samsung-tv/`. To run the English browser test:
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.65.2
@@ -27,38 +23,22 @@ npx playwright install chromium --only-shell
 node targets/samsung-tv/tests/test-ui-browser.cjs
 ```
 
-## Auf dem TV installieren
+To test a packaged language, extract its WGT into a temporary directory, set `CLEANFRAME_APP_DIR` to that directory, and set `CLEANFRAME_TEST_LANGUAGE` to `en` or `de` when running the browser test. The browser test uses mocked TV APIs.
 
-1. Tizen Studio, Samsung TV Extension und Samsung Certificate Extension
-   installieren. PC und Fernseher mit demselben lokalen Netz verbinden.
-2. Auf dem TV den Entwicklermodus gemäß der Samsung-Anleitung einschalten,
-   die IP des Entwicklungs-PCs eintragen und den TV neu starten. In Tizen
-   Studio den Fernseher im Remote Device Manager hinzufügen und verbinden.
-3. Im Certificate Manager ein Samsung-TV-Profil mit dem eigenen
-   Entwicklerkonto und der DUID des verbundenen Fernsehers anlegen.
-   Falls der Device Manager es verlangt, `Permit to install applications`
-   für das Gerät ausführen.
-4. Ein Samsung-TV-Webprojekt in Tizen Studio anlegen und dessen
-   Web-Dateien und `config.xml` mit dem Inhalt von [`app/`](app)
-   ersetzen. Das Projekt mit dem aktiven Zertifikatsprofil über
-   **Run As → Tizen Web Application** bauen und auf dem verbundenen
-   Fernseher starten.
-5. Apple TV und Switch/Wii einzeln anwählen und über **Zurück** zur
-   Quellenwahl wechseln. Prüfe dabei Ton und Bild am eigenen Aufbau.
-   Zum Entfernen das Widget im Device Manager deinstallieren.
+## Install on a Samsung TV
 
-Der Funktionsumfang hängt von den TV-APIs und den Berechtigungen ab, die der
-Fernseher für das gewählte Zertifikat zulässt. Ein erfolgreicher
-Browser-Test prüft die Anwendungslogik. Der Installations- und HDMI-Test
-muss für das jeweilige Gerät separat erfolgen.
+1. Install Tizen Studio, the Samsung TV Extension and the Samsung Certificate Extension. Connect the PC and TV to the same local network.
+2. Enable Developer Mode following Samsung's TV device guide. Enter the development PC's IP address, restart the TV and connect it through Remote Device Manager.
+3. In Certificate Manager, create a Samsung TV certificate profile with your developer account and the target TV's DUID. Select **Permit to install applications** if the connected device requires it.
+4. Create a Samsung TV web project and replace the template web files with the contents of [`app/`](app). For a specific release language, use the contents of its extracted unsigned widget instead. Build and install it with the active certificate profile using **Run As → Tizen Web Application**.
+5. Select each HDMI source and press **Back** to return. Check picture and sound on your own setup. Use Device Manager to uninstall the app.
 
-[Samsung TV Device](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html) ·
-[Samsung-Zertifikate](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html) ·
-[Fehlersuche](https://developer.samsung.com/smarttv/develop/faq/tizen-studio.html)
+The unsigned WGT release assets contain the web source and artwork. They must be signed with a suitable certificate profile before installation. Available device APIs and privileges depend on your TV and certificate.
 
-## Aufbau
+[Samsung device setup](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html) · [Certificate setup](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html) · [Installation troubleshooting](https://developer.samsung.com/smarttv/develop/faq/tizen-studio.html)
 
-- [`index.html`](app/index.html) und [`ui.css`](app/ui.css) definieren die Ansicht.
-- [`ui.js`](app/ui.js) verarbeitet Tastatur, Fernbedienung und den sichtbaren Zustand.
-- [`tv-backend.js`](app/tv-backend.js) verwaltet Quellenerkennung, Zeitlimits,
-  Signalbeobachtung und die Übergabe an Tizen beim Verlassen der App.
+## Code layout
+
+- [`index.html`](app/index.html) and [`ui.css`](app/ui.css) define the layout.
+- [`ui.js`](app/ui.js) handles focus, navigation and visible messages in both languages.
+- [`tv-backend.js`](app/tv-backend.js) handles source discovery, native call timeouts, signal changes and safe source restoration when leaving the viewer.

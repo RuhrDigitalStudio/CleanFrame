@@ -6,7 +6,10 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
-const app = path.resolve(__dirname, '../app');
+const app = path.resolve(process.env.CLEANFRAME_APP_DIR || path.join(__dirname, '../app'));
+const german = process.env.CLEANFRAME_TEST_LANGUAGE === 'de';
+const noSignal = german ? 'Kein HDMI-Signal' : 'No HDMI signal';
+const signalAvailable = german ? 'Signal verfügbar' : 'Signal available';
 const evidence = path.resolve(process.argv[2] || path.join(__dirname, '.local/browser-qa'));
 fs.mkdirSync(evidence, {recursive: true});
 
@@ -93,21 +96,21 @@ async function main() {
       assert.equal(await page.evaluate(() => window.CleanFrameTV.getState().selectedPort), 3); checks++;
       assert.equal(await page.locator('#choices').isVisible(), false); checks++;
       assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)'); checks++;
-      assert.equal(await page.locator('#notice-title').textContent(), 'Kein HDMI-Signal'); checks++;
+      assert.equal(await page.locator('#notice-title').textContent(), noSignal); checks++;
       await page.screenshot({path: path.join(evidence, 'no-signal-' + viewport.width + '.png')});
       const writesBefore = await page.evaluate(() => window.__nativeCalls.filter(call => ['setSource', 'show', 'hide'].includes(call[0])).length);
       // The physical source wakes after open: the real backend listener reads
       // MAIN afresh and the no-signal overlay must disappear without a write.
       await page.evaluate(() => window.__setNativeSignal(true, true));
       await page.waitForFunction(() => window.CleanFrameTV.getState().signal === true && document.getElementById('video-notice').hidden);
-      assert.equal(await page.locator('#status-3').textContent(), 'Signal verfügbar'); checks++;
+      assert.equal(await page.locator('#status-3').textContent(), signalAvailable); checks++;
       assert.equal(await page.evaluate(() => window.CleanFrameTV.getState().selectedPort), 3); checks++;
       assert.equal(await page.evaluate(() => window.__nativeCalls.filter(call => ['setSource', 'show', 'hide'].includes(call[0])).length), writesBefore); checks++;
       // No resolution event on unplug: the bounded foreground poll still
       // restores the notice. Null is unknown and must remove the false notice.
       await page.evaluate(() => window.__setNativeSignal(false, false));
       await page.waitForFunction(() => window.CleanFrameTV.getState().signal === false && !document.getElementById('video-notice').hidden);
-      assert.equal(await page.locator('#notice-title').textContent(), 'Kein HDMI-Signal'); checks++;
+      assert.equal(await page.locator('#notice-title').textContent(), noSignal); checks++;
       await page.evaluate(() => window.__setNativeSignal(null, true));
       await page.waitForFunction(() => window.CleanFrameTV.getState().signal === null && document.getElementById('video-notice').hidden);
       assert.equal(await page.locator('#status-3').textContent(), 'HDMI 3'); checks++;
@@ -127,10 +130,10 @@ async function main() {
       assert.equal(await page.locator('#video-notice').isVisible(), false); checks++;
       await page.evaluate(() => window.__setNativeSignal(false, true));
       await page.waitForFunction(() => window.CleanFrameTV.getState().signal === false && !document.getElementById('video-notice').hidden);
-      assert.equal(await page.locator('#notice-title').textContent(), 'Kein HDMI-Signal'); checks++;
+      assert.equal(await page.locator('#notice-title').textContent(), noSignal); checks++;
       await page.evaluate(() => window.__setNativeSignal(true, false));
       await page.waitForFunction(() => window.CleanFrameTV.getState().signal === true && document.getElementById('video-notice').hidden);
-      assert.equal(await page.locator('#status-1').textContent(), 'Signal verfügbar'); checks++;
+      assert.equal(await page.locator('#status-1').textContent(), signalAvailable); checks++;
       await page.screenshot({path: path.join(evidence, 'playing-transparent-' + viewport.width + '.png'), omitBackground: true});
       // The Samsung Back key is keyCode10009, distinct from desktop Escape.
       await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', {keyCode: 10009, bubbles: true, cancelable: true})));
@@ -151,7 +154,10 @@ async function main() {
     await unsupported.route(/^https?:\/\//, route => route.abort());
     await unsupported.goto(pathToFileURL(path.join(app, 'index.html')).href);
     await unsupported.waitForFunction(() => document.getElementById('source-1').disabled);
-    assert.match(await unsupported.locator('#menu-status').textContent(), /nicht verfügbar/); checks++;
+    assert.match(await unsupported.locator('#menu-status').textContent(), german ? /nicht verfügbar/ : /unavailable/); checks++;
+    assert.equal(await unsupported.locator('html').getAttribute('lang'), german ? 'de' : 'en'); checks++;
+    assert.equal(await unsupported.locator('#source-heading').textContent(), german ? 'Quellen' : 'Sources'); checks++;
+    assert.equal(await unsupported.locator('#help-select').textContent(), german ? 'Auswählen' : 'Select'); checks++;
     assert.equal(await unsupported.locator('#choices').isVisible(), true); checks++;
     await unsupported.close();
     assert.deepEqual(errors, []); checks++;

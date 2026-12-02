@@ -1,6 +1,6 @@
-# Optionales PCM mit sechs oder acht Kanälen
+# Optional six- or eight-channel PCM
 
-Für eine Linux-Plattform mit passenden ALSA-Treibern kann der vorhandene Audiopfad pro HDMI-Eingang ein festes Kanalprofil anfordern:
+On Linux boards with compatible ALSA drivers, each input can request a fixed channel profile:
 
 ```ini
 AUDIO1=hw:0,1,0
@@ -10,42 +10,20 @@ AUDIO_PROFILE1=pcm-6ch
 AUDIO_PROFILE3=pcm-8ch
 ```
 
-Diese Adressen sind **Beispiele**; die realen Capture-/Playback-Geräte müssen vom Boardtreiber bereitgestellt werden. Leeres Profil oder `pcm-stereo` behält die bisherigen Stereoargumente bei. Der getrennte `iec958-subframe-le`-Pfad bleibt unverändert. `AUDIO_RATE1/3` gehört zu IEC958; die neuen PCM-Profile fordern immer 48.000 Hz an.
+These example endpoints must be replaced with actual board device addresses. An empty profile or `pcm-stereo` retains stereo. The IEC958 transport has its own `AUDIO_RATE1/3` values.
 
-Die neuen Profile verwenden `S16_LE`, interleaved, mit exakt sechs beziehungsweise acht Samplepositionen pro Frame. Ein Sampleindex wird zum gleichen Ausgabeindex transportiert; eine vom Treiber bestätigte Zuordnung zu Front/Center/LFE/Surround ist damit **nicht** nachgewiesen. Es gibt keine Erkennung des Eingangsformats, kein Downmix, keine Matrix-, MAT-/Atmos-Decodierung und keinen zusätzlichen Codec. Für 24-/32-Bit-PCM sind diese Profile nicht implementiert.
+The multichannel profiles request interleaved `S16_LE` at 48,000 Hz with exactly six or eight sample positions per frame. Each capture index is relayed to the same playback index. Speaker mapping and the negotiated sample rate require separate driver readback. The profiles accept numeric `hw:C,D` and `hw:C,D,S` devices. They reject translating devices such as `plug` and `plughw`. An unsupported profile or sample format stops the route without falling back to stereo. The relay supports channel transport and delegates source format decoding to the devices.
 
-Nur numerische ALSA-Endpunkte `hw:C,D` oder `hw:C,D,S` werden für diese Profile zugelassen. `default`, `plug`, `plughw`, Kartennamen und Konfigurationsausdrücke werden abgewiesen. `alsaloop` erhält `-c 6` beziehungsweise `-c 8` und zusätzlich `-a 2`: So übernimmt sein automatischer Slave-Modus nicht unbemerkt eine andere Kanalzahl. Ein nicht unterstütztes Kanal-/Sampleformat beendet den neuen Pfad; es wird kein Stereo-Ersatzpfad gestartet. Ein gestarteter Prozess ist noch kein erfolgreicher Audiofluss.
+`alsaloop` receives `-c 6` or `-c 8` and `-a 2` so automatic slave mode cannot silently substitute a different channel count. It uses `snd_pcm_hw_params_set_rate_near`, so 48 kHz is a request. [ALSA implementation](https://github.com/alsa-project/alsa-utils/blob/v1.2.8/alsaloop/pcmjob.c)
 
-**Abtastratengrenze:** Die eingebundene alsaloop-Version 1.2.8 verwendet intern `snd_pcm_hw_params_set_rate_near`. Deshalb bedeutet `-r 48000` eine Anforderung und keine allgemeine Garantie der tatsächlich ausgehandelten Rate. Die bestehende PCM-Behandlung unterschiedlicher Gerätraten bleibt erhalten. Nur die nachfolgend geprüften Testendpunkte werden auf tatsächlich 48.000 Hz kontrolliert. Für abweichende Hardware sind Rate, Takt, Latenz und Lautsprecherlayout separat zu prüfen. [ALSA-Originalimplementierung](https://github.com/alsa-project/alsa-utils/blob/v1.2.8/alsaloop/pcmjob.c).
+## Validation
 
-## Gastprüfung
+`check-pcm-multichannel.c` drives the production code over `snd-aloop`. It injects an independent deterministic sequence per channel, requires three exact 128-frame windows both per channel and across all interleaved samples, and checks the active kernel parameters. It also checks that a stereo-only output rejects a six- or eight-channel request, that rejected aliases do not spawn a process and that children exit and are reaped. The host test uses a bounded guest. The standalone `--self-test` detects silence, swapped, missing, duplicated and sign-inverted channels.
 
-`check-pcm-multichannel.c` wird zusammen mit `controls.c` gebaut und ohne Argumente nur im isolierten `snd-aloop`-Gast ausgeführt. Er prüft beide echten Produktionsprofile über Kernel-Loopback: Quelle `hw:0,0,0` → Capture `hw:0,1,0` → Produktionsroute → Playback `hw:0,0,1` → Aufnahme `hw:0,1,1`. Er benötigt `/proc`, die drei vorhandenen ALSA-Werkzeuge und mindestens zwei Loopback-Substreams; alle Dateien liegen unter einem eigenen temporären RAM-Verzeichnis.
+The original ARMv7 guest run passed 38 checks for both profiles. Valid output includes `CFMC RESULT` with `ok:true`, `CFMC DATA` with the correct channel mask and `CFMC CHANNEL` with `exact_windows=3` for every channel. These checks cover virtual kernel PCM.
 
-Jeder Kanal erhält eine unabhängige deterministische Samplefolge mit positiven und negativen Werten. Pro Kanal müssen drei exakte 128-Frame-Ausschnitte am richtigen Sampleindex ankommen. Zusätzlich müssen drei vollständige interleaved Ausschnitte passen, damit voneinander verschobene Kanäle nicht bestehen. Die tatsächlichen Kernelparameter für Capture/Playback werden separat auf Rate 48.000, Kanalzahl und `S16_LE` geprüft.
+## Recovery after a busy output
 
-Negative Gastfälle fixieren die Ausgabeseite auf Stereo. Die angeforderte Sechs-/Achtkanalroute muss dann abbrechen und darf weder Ton noch einen Downmix erzeugen. Danach werden Beendigung und Reaping geprüft. Konvertierende Gerätealiase und unbekannte Profile dürfen überhaupt keinen Kindprozess erzeugen. Der getrennte Testprozess besitzt einen 18-Sekunden-Wächter für seine eigene Prozessgruppe.
+The viewer checks its audio child about every 200 ms. Stereo and multichannel PCM retry after an unexpected exit while the same source remains selected. Leaving the source cancels pending retries. IEC958 starts on explicit source selection.
 
-`--self-test` prüft den Datenprüfer ohne Gerätezugriff: korrekte Kanäle bestehen; Stille, vertauschte, fehlende, duplizierte und vorzeicheninvertierte Kanäle werden erkannt. Diese portable Prüfung ist bereits lokal ausführbar. Ein Gastlauf muss zusätzlich tatsächlich bestehen; Compilerfolg allein belegt keinen Audiotransport.
-
-**Geprüfter Stand vom 1. Dezember 2026:** Die portable Prüfung bestand mit 14 Prüfungen. Der anschließende echte ARMv7-QEMU-Gastlauf bestand mit **38 Prüfungen**: sechs und acht Kanäle, jeweils drei vollständige Markerfenster und drei exakte Fenster in jedem einzelnen Kanal, Kernel-Readback von 48.000 Hz sowie die beschriebenen Ablehnungs-/Stillefälle. Die vorhandenen Stereo-, CEC- und IEC958-Prüfungen liefen im kombinierten Gast ebenfalls erfolgreich. Das ist weiterhin ein Nachweis für virtuelle Kernel-Endpunkte.
-
-Erfolgsmarker: `CFMC RESULT` mit `ok:true`, `failures:0`, `channels_tested:[6,8]`. Dazu gehören `CFMC DATA` mit `full_windows=3` und `channel_mask=63` beziehungsweise `255` sowie `CFMC CHANNEL` mit `exact_windows=3` für jeden Index. Diese Nachweise betreffen **virtuelles Kernel-PCM**, keinen Samsung-HDMI-Treiber, keine physische eARC-Verbindung und keine Sonos-Lautsprecherwiedergabe.
-
-## Wiederaufnahme bei belegtem Ausgang
-
-Im laufenden Viewer wird der Kindprozess etwa alle 200 ms geprüft. Endet
-eine Stereo- oder Mehrkanal-PCM-Route unerwartet, wartet der Viewer 300 ms
-und versucht dieselbe Konfiguration erneut. Pro Quellenwahl sind drei
-Wiederholungen möglich. Home, Quellenwechsel und das Ende des Bildpfads
-verwerfen ausstehende Versuche. Eine IEC958-Bitstream-Route startet bei
-ausdrücklicher Quellenwahl.
-
-Der Gasttest hält den konfigurierten Ausgang zunächst offen. Nach dem
-ersten Fehler und der Freigabe müssen drei vollständige Markersequenzen auf
-allen sechs Kanälen ankommen. Die Quelle bleibt dabei ausgewählt. Ein
-zweiter Durchlauf verlässt die Quelle vor der nächsten Wiederholung und
-prüft, dass danach kein Audioprozess mehr startet. Unter ARMv7 mit Linux
-5.4.77 und im A72-Gast mit Linux 6.1 bestanden jeweils alle 50 PCM-Prüfungen.
-[ARMv7-Protokoll](../../out/q60b-pcm-retry/qa-5477-direct/serial.log) ·
-[A72-Protokoll](../../out/q60b-pcm-retry/qa-a72-direct/serial.log)
+The expanded test holds the configured output, frees it after the first failed attempt, and verifies three exact six-channel marker windows. A second run leaves the source before retry and verifies that the audio child stays stopped. ARMv7 Linux 5.4.77 and A72 Linux 6.1 passed all 50 PCM checks. Physical eARC and Sonos playback require device verification.

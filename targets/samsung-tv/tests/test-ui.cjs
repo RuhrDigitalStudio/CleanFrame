@@ -24,7 +24,7 @@ function fixture(withBackend = true) {
     getElementById(id) { return elements[id]; }
   };
   for (const id of ['source-1', 'source-3', 'choices', 'menu-status', 'source-hint',
-    'video-notice', 'notice-title', 'notice-detail', 'return-to-choices', 'status-1', 'status-3']) {
+    'sources', 'source-heading', 'help-select', 'help-open', 'video-notice', 'notice-title', 'notice-detail', 'return-to-choices', 'status-1', 'status-3']) {
     elements[id] = {
       id, className: '', textContent: '', hidden: false, disabled: false, tabIndex: 0,
       listeners: {}, attributes: {},
@@ -90,7 +90,7 @@ test('only two real named HDMI choices; no audio/settings simulation controls', 
 });
 test('unsupported browser stays an honest unavailable menu', () => {
   const app = fixture(false);
-  assert.match(app.elements['menu-status'].textContent, /nicht verfügbar/);
+  assert.match(app.elements['menu-status'].textContent, /unavailable/);
   assert.equal(app.elements['source-1'].disabled, true);
   assert.equal(app.document.body.className, '');
 });
@@ -116,7 +116,7 @@ test('safeToShowMenu is authoritative even when error mayHaveApplied is false', 
   const app = fixture(); await settled();
   app.publish({phase: 'error', safeToShowMenu: false, error: {mayHaveApplied: false}});
   assert.equal(app.document.body.className, 'is-video');
-  assert.match(app.elements['notice-title'].textContent, /nicht bestätigt/);
+  assert.match(app.elements['notice-title'].textContent, /could not be confirmed/);
   app.elements['source-1'].click();
   assert.equal(app.calls.length, 1);
   app.key(27);
@@ -127,7 +127,7 @@ test('actual false signal is displayed; unknown signal is never invented', async
   assert.equal(app.elements['status-1'].textContent, 'HDMI 1');
   app.publish({phase: 'playing', safeToShowMenu: false, selectedPort: 3,
     sources: [{number: 3, type: 'HDMI', connected: false, signal: false}]});
-  assert.equal(app.elements['notice-title'].textContent, 'Kein HDMI-Signal');
+  assert.equal(app.elements['notice-title'].textContent, 'No HDMI signal');
   assert.equal(app.document.activeElement.id, 'return-to-choices');
   app.publish({sources: [{number: 3, type: 'HDMI', connected: true, signal: null}]});
   assert.equal(app.elements['video-notice'].hidden, true);

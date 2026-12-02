@@ -2,6 +2,37 @@
 (function (window, document) {
   'use strict';
   var backend = window.CleanFrameTV;
+  // The packager selects the locale through the document language.
+  var german = document.documentElement && document.documentElement.lang === 'de';
+  var text = german ? {
+    heading: 'Quellen', choices: 'Quellenwahl', sources: 'HDMI-Quellen',
+    select: 'Auswählen', open: 'Öffnen', back: 'Zur Quellenwahl',
+    signal: 'Signal verfügbar', noSignal: 'Kein HDMI-Signal', checking: 'Quellen werden geprüft …',
+    unavailable: 'Die Quellenansicht ist auf diesem Gerät nicht verfügbar.',
+    openFailed: 'Die Quelle konnte nicht geöffnet werden. Bitte erneut versuchen.',
+    opening: ' · Wird geöffnet …', closing: 'Quellenwahl wird geöffnet …',
+    returnUnconfirmed: 'Rückkehr nicht bestätigt',
+    retryReturn: 'Drücke Zurück, um die Quellenwahl erneut zu öffnen.'
+  } : {
+    heading: 'Sources', choices: 'Source selection', sources: 'HDMI sources',
+    select: 'Select', open: 'Open', back: 'Back to sources',
+    signal: 'Signal available', noSignal: 'No HDMI signal', checking: 'Checking sources…',
+    unavailable: 'Source selection is unavailable on this device.',
+    openFailed: 'Could not open the source. Try again.',
+    opening: ' · Opening…', closing: 'Returning to sources…',
+    returnUnconfirmed: 'Return could not be confirmed',
+    retryReturn: 'Press Back to open the source menu again.'
+  };
+
+  function localizeMenu() {
+    document.title = 'CleanFrame · ' + text.heading;
+    document.getElementById('source-heading').textContent = text.heading;
+    document.getElementById('choices').setAttribute('aria-label', text.choices);
+    document.getElementById('sources').setAttribute('aria-label', text.sources);
+    document.getElementById('help-select').textContent = text.select;
+    document.getElementById('help-open').textContent = text.open;
+    document.getElementById('return-to-choices').textContent = text.back;
+  }
   var cards = [document.getElementById('source-1'), document.getElementById('source-3')];
   var menu = document.getElementById('choices');
   var status = document.getElementById('menu-status');
@@ -64,32 +95,32 @@
       item = source(index === 0 ? 1 : 3);
       element = document.getElementById(index === 0 ? 'status-1' : 'status-3');
       label = index === 0 ? 'HDMI 1' : 'HDMI 3';
-      if (item && item.signal === true) { label = 'Signal verfügbar'; }
-      else if (item && item.signal === false) { label = 'Kein HDMI-Signal'; }
+      if (item && item.signal === true) { label = text.signal; }
+      else if (item && item.signal === false) { label = text.noSignal; }
       element.textContent = label;
       element.className = 'source-status' + (item && item.signal === true ? ' has-signal' : '');
       cards[index].disabled = busy() || !state.supported || !item || unsafeError();
     }
     status.className = 'menu-status' + (state.phase === 'error' ? ' is-error' : '');
-    if (state.phase === 'discovering') { status.textContent = 'Quellen werden geprüft …'; }
-    else if (!state.supported) { status.textContent = 'Die Quellenansicht ist auf diesem Gerät nicht verfügbar.'; }
-    else if (state.phase === 'error') { status.textContent = 'Die Quelle konnte nicht geöffnet werden. Bitte erneut versuchen.'; }
+    if (state.phase === 'discovering') { status.textContent = text.checking; }
+    else if (!state.supported) { status.textContent = text.unavailable; }
+    else if (state.phase === 'error') { status.textContent = text.openFailed; }
     else { status.textContent = ''; }
     if (state.phase === 'opening') {
       stopHint();
-      hint.textContent = sourceName(state.selectedPort) + ' · Wird geöffnet …';
+      hint.textContent = sourceName(state.selectedPort) + text.opening;
       hint.hidden = false;
     } else if (state.phase === 'closing') {
       stopHint();
-      showNotice('Quellenwahl wird geöffnet …', '', false);
+      showNotice(text.closing, '', false);
     } else if (unsafeError()) {
       stopHint();
-      showNotice('Rückkehr nicht bestätigt', 'Drücke Zurück, um die Quellenwahl erneut zu öffnen.', true);
+      showNotice(text.returnUnconfirmed, text.retryReturn, true);
     } else if (state.phase === 'playing') {
       item = source(state.selectedPort);
       if (item && item.signal === false) {
         stopHint();
-        showNotice('Kein HDMI-Signal', sourceName(state.selectedPort) + ' · HDMI ' + state.selectedPort, true);
+        showNotice(text.noSignal, sourceName(state.selectedPort) + ' · HDMI ' + state.selectedPort, true);
       } else if (lastPhase !== 'playing' || lastPort !== state.selectedPort) {
         stopHint();
         hint.textContent = sourceName(state.selectedPort) + ' · HDMI ' + state.selectedPort;
@@ -98,7 +129,7 @@
       }
     } else if (video) {
       stopHint();
-      showNotice('Rückkehr nicht bestätigt', 'Drücke Zurück, um die Quellenwahl erneut zu öffnen.', true);
+      showNotice(text.returnUnconfirmed, text.retryReturn, true);
     } else {
       stopHint();
       focusCard(focus, true);
@@ -165,6 +196,7 @@
     document.removeEventListener('visibilitychange', onResume, false);
     if (backend) { try { var result = backend.dispose(); if (result && result.then) { result.then(function () {}, function () {}); } } catch (error) {} }
   }
+  localizeMenu();
   cards[0].addEventListener('click', function () { openCard(0); }, false);
   cards[1].addEventListener('click', function () { openCard(1); }, false);
   cards[0].addEventListener('focus', function () { focusCard(0, false); }, false);

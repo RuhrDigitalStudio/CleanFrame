@@ -1,65 +1,41 @@
 # CleanFrame OS
 
-CleanFrame OS startet einen nativen ARMv7-Viewer. Er zeichnet die Oberfläche
-über fbdev oder DRM/KMS und kann konfigurierbare V4L2-, ALSA- und
-CEC-Schnittstellen verwenden.
+CleanFrame OS runs a native ARMv7 viewer that draws directly through fbdev or DRM/KMS. Its Linux A/V build uses configurable V4L2, ALSA and CEC interfaces.
 
-## Auf dem PC starten
+## Run on a PC
 
-Unter Windows benötigst du Python 3.13 mit `py` sowie QEMU oder 7-Zip für
-den Downloadweg des Starters. Der erste Lauf lädt die benötigten,
-prüfsummengebundenen Werkzeuge und Pakete. Im Repository-Stamm:
+On Windows, install Python 3.13 with the `py` launcher. Use an existing QEMU installation or install 7-Zip so the launcher can extract its verified QEMU download. Run from the repository root:
 
 ```bat
 Start-CleanFrame.cmd
 ```
 
-Steht `qemu-system-arm.exe` bereits zur Verfügung, kann `QEMU_ARM` den
-Pfad angeben. `Start-CleanFrame.cmd smoke` prüft die Oberfläche. Die
-Windows-Demo simuliert HDMI und Ton.
+Set `QEMU_ARM` to use a specific `qemu-system-arm.exe`. Run `Start-CleanFrame.cmd smoke` for the automated UI check. The Windows demo simulates HDMI and sound.
 
-Unter Linux benötigst du einen Pfad ohne Leerzeichen, Python 3, Git,
-GNU make, die Buildroot-Hostwerkzeuge und `qemu-system-arm`. Der erste
-Build lädt Buildroot-Quellen und die ARM-Werkzeugkette.
+On Linux, use a checkout path without spaces and install Python 3, Git, GNU make, the Buildroot host dependencies and `qemu-system-arm`. The first build downloads the pinned Buildroot sources and ARM toolchain.
 
 ```sh
 bash build.sh --mode buildroot
 bash run.sh --mode buildroot
 ```
 
-Pfeile und Enter wählen Quelle oder Menü. **Home** oder **H** bringt dich
-zur Übersicht. **Esc** verlässt die Bearbeitung, **+**, **−** und **M**
-regeln Lautstärke und Stumm. **P** schaltet in der Demo das simulierte Signal.
+Select a source or setting with the arrow keys and Enter. Press **Home** or **H** for the source menu. Use **Esc** to leave an edit, **+**, **−** and **M** for volume and mute, and **P** to toggle the simulated HDMI signal in the demo.
 
-## HDMI- und Tonpfad im Emulator prüfen
+## Test the Linux video and audio paths
 
-Für den Linux-A/V-Build benötigst du Python, einen statisch linkenden
-ARM-Hardfloat-Crosscompiler und QEMU. Das Buildskript akzeptiert auch
-`--zig PFAD`. Die Tests verwenden V4L2 Vivid für zwei Videogeräte und
-ALSA Loopback für PCM.
+Use Python 3, a cross-compiler that can statically link ARM hard-float binaries and QEMU. The build also accepts `--zig PATH`. V4L2 Vivid supplies both test video inputs and ALSA Loopback supplies the PCM endpoints.
 
 ```sh
 python3 targets/linux-av/build.py --test-vivid
 python3 targets/linux-av/check-vivid.py --qemu qemu-system-arm
 ```
 
-Die Artefakte landen unter `out/`. Der Gast verwendet ein RAM-Dateisystem.
-Seine Einstellungen gehen beim Ausschalten verloren.
+Builds go to `out/`. The guest uses a RAM filesystem and resets its settings at shutdown. On Windows, `Start-AV-Test.cmd` opens an existing A/V test image.
 
-Mit `Start-AV-Test.cmd` lässt sich ein bereits gebautes Testabbild mit
-grafischer Ausgabe öffnen. Unter Windows verwendet der Packer dieselben
-Quellen mit dem über `--zig` angegebenen Compiler.
+![CleanFrame OS picture settings in QEMU](images/os-bild.png)
 
-![CleanFrame OS im Menü für Bild-Einstellungen](images/os-bild.png)
+[Sound settings](images/os-ton.png) · [Virtual HDMI input](images/os-hdmi.png) · [UI build details](../ui/README.md) · [A/V configuration](../targets/README.md)
 
-[Ton-Einstellungen](images/os-ton.png) ·
-[Virtueller HDMI-Eingang](images/os-hdmi.png) ·
-[UI-Quellcode und Build-Varianten](../ui/README.md) ·
-[A/V-Konfiguration](../targets/README.md)
+## Samsung Q60B
 
-## Einsatz auf dem Samsung Q60B
-
-Der Hardware-Port ist in Entwicklung. Die [Q60B-Übersicht](../targets/q60b/README.md)
-nennt die benötigten Treiber, den Stand von HDMI und Sonos-eARC und die
-offenen Nachweise für den Start und die Wiederherstellung. Der hier
-dokumentierte Startweg führt über QEMU.
+The [Q60B board status](../targets/q60b/README.md) lists the required hardware support and open boot, eARC and recovery checks. QEMU is the documented OS installation and test route at this stage.
