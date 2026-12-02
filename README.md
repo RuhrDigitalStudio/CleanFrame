@@ -2,6 +2,8 @@
 
 A focused HDMI source menu for Apple TV on HDMI 1 and Switch or Wii on HDMI 3. In the Q60B setup, HDMI 2 is reserved for the Sonos Beam.
 
+The project has two parts. **CleanFrame HDMI** runs as an app on Samsung Tizen and uses the TV's own HDMI playback and audio controls. **CleanFrame OS** is the standalone Linux project, with its own source picker, video rendering and settings UI.
+
 | Project | What you can try | Setup |
 | --- | --- | --- |
 | **CleanFrame HDMI** | Tizen TV app for source selection, full-screen HDMI and returning to the menu. English and German builds are available. | [Build, sign and install the app](targets/samsung-tv/README.md) |
@@ -9,13 +11,26 @@ A focused HDMI source menu for Apple TV on HDMI 1 and Switch or Wii on HDMI 3. I
 
 ## CleanFrame HDMI
 
+- Choose Apple TV or Switch/Wii with the Samsung remote and open that input in full screen.
+- See whether an input has a signal. If a console starts sending video after the HDMI input is opened, the app clears the no-signal message when Tizen detects the picture.
+- Press **Back** to return to the source menu. The app checks whether Tizen or another app has since changed the input before it attempts to restore the previous source.
+- Use the Samsung remote as usual for volume and mute. Tizen routes audio to the configured output, including the Beam in the Q60B setup.
+
+Choose the English or German release, then sign and run the widget with your own Samsung TV certificate profile. [Downloads](https://github.com/RuhrDigitalStudio/CleanFrame/releases) · [Install and run on a TV](targets/samsung-tv/README.md#install-on-a-samsung-tv)
+
 ![English CleanFrame HDMI source menu with Apple TV and Switch or Wii](docs/images/app-quellen.png)
 
 *Browser test of the app using simulated Tizen APIs.*
 
-[German app screenshot](docs/images/app-sources-de.png) · [App downloads](https://github.com/RuhrDigitalStudio/CleanFrame/releases)
+[German app screenshot](docs/images/app-sources-de.png)
 
 ## CleanFrame OS
+
+- **Source picker and settings.** The native UI renders through fbdev or DRM/KMS. Home returns to the picker. Picture and sound settings use the controls exposed by the configured Linux drivers.
+- **Video and audio.** The viewer accepts standard V4L2 inputs, supports direct DMA-BUF scanout on compatible paths and can relay PCM through ALSA. The QEMU tests exercise two virtual video inputs, audio routing and return to Home.
+- **Remote and receiver controls.** Configured HDMI-CEC devices can receive source wake and playback commands. The volume overlay shows the level reported by the audio receiver.
+
+Start the Windows demo with `Start-CleanFrame.cmd` from the checkout. The build guide also covers Linux and the separate A/V test image. [PC setup and controls](docs/CleanFrame-OS.md)
 
 ![CleanFrame OS source menu in QEMU](docs/images/os-quellen.png)
 
@@ -25,7 +40,7 @@ A focused HDMI source menu for Apple TV on HDMI 1 and Switch or Wii on HDMI 3. I
 
 ## Q60B development goal
 
-CleanFrame OS aims to make the source menu ready and switch HDMI sources faster than Tizen. The comparison measures first visible HDMI picture and first sound from the Beam. Native boot on the Nike-L board, recovery from an early boot failure and physical Sonos eARC under CleanFrame OS remain unverified. [Q60B status and prerequisites](targets/q60b/README.md)
+CleanFrame OS aims to reach a usable source menu and switch HDMI sources faster than Tizen. The planned comparison measures cold boot, return to Home, first visible HDMI picture and first sound from the Beam on the same TV. The tested OS environment today is QEMU. Native boot on the Nike-L board, early-boot recovery, real HDMI playback and Sonos eARC on CleanFrame OS still need device tests. [Q60B status and prerequisites](targets/q60b/README.md)
 
 ## Source code and third-party notices
 
