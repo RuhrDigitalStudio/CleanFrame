@@ -42,6 +42,27 @@ Start the Windows demo with `Start-CleanFrame.cmd` from the checkout. The build 
 
 CleanFrame OS aims to reach a usable source menu and switch HDMI sources faster than Tizen. The planned comparison measures cold boot, return to Home, first visible HDMI picture and first sound from the Beam on the same TV. The tested OS environment today is QEMU. Native boot on the Nike-L board, early-boot recovery, real HDMI playback and Sonos eARC on CleanFrame OS still need device tests. [Q60B status and prerequisites](targets/q60b/README.md)
 
+### Development update · December 2, 2026
+
+The local CleanFrame OS development build can now start the source menu with
+an initially inactive DRM output and no fbdev device. In ARMv7 QEMU with
+Linux 5.4.77, it selected a mode advertised by the virtual connector. On
+exit, the connector returned to its original inactive state. This update
+reports local development builds ahead of the public source snapshot.
+
+| Area | Verified in QEMU |
+| --- | --- |
+| Cold-start display | Screenshots confirmed the source menu, Picture and Sound settings, and return to Home. |
+| HDMI workflow | Both virtual inputs showed V4L2 test frames after cold start. Returning to Home closed the active capture stream and reaped its PCM relay process. |
+| Direct scanout | A separate 47-check regression run passed on an already active DRM display. It covered both virtual sources, DMA-BUF scanout and pixel-exact restoration of the previous display. |
+| Recovery and timing | The emulator started a known-good fallback image after simulated startup failures. An earlier six-run comparison of two emulator boot configurations measured median times of about 0.86–0.87 seconds to the first verified source-menu pixels. |
+
+These results cover the virtual display, test inputs and ALSA loopback. The
+physical Q60B still needs a reversible boot and recovery test, real HDMI
+playback on inputs 1 and 3, Beam eARC playback, and a timing comparison
+against Tizen. The installable TV release remains the [English and German
+Tizen app](https://github.com/RuhrDigitalStudio/CleanFrame/releases).
+
 ## Source code and third-party notices
 
 The Tizen app is in [`targets/samsung-tv/app`](targets/samsung-tv/app), the native UI in [`ui`](ui), and the Linux A/V build in [`targets/linux-av`](targets/linux-av). This repository provides source code, build and test procedures, and UI screenshots. Keep firmware, hardware dumps, private device information and signing profiles outside the repository. See the [third-party notices](licenses/README.md). A license for the original CleanFrame code has yet to be selected.
