@@ -1,0 +1,48 @@
+#!/bin/sh
+# QEMU-only RAM root. No block device, firmware, network or TV is accessed.
+export PATH=/bin:/sbin:/usr/bin
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /tmp /run
+mount -t devpts devpts /dev/pts
+export HOME=/root TERM=linux
+
+printf 'CLEANFRAME_INIT_START uptime='
+cut -d ' ' -f 1 /proc/uptime
+if [ -f /etc/modules.load ]; then
+    while IFS= read -r module; do
+        [ -n "$module" ] || continue
+        insmod "$module" || printf 'CLEANFRAME_MODULE_ERROR path=%s\n' "$module"
+    done < /etc/modules.load
+fi
+mdev -s
+
+# The display and input arrive asynchronously after virtio module registration.
+attempt=0
+while [ ! -c /dev/fb0 ] && [ "$attempt" -lt 100 ]; do
+    sleep 0.1
+    attempt=$((attempt + 1))
+done
+if [ -c /dev/fb0 ]; then
+    printf 'CLEANFRAME_FRAMEBUFFER_READY uptime='
+    cut -d ' ' -f 1 /proc/uptime
+else
+    printf 'CLEANFRAME_FRAMEBUFFER_MISSING serial_fallback=1\n'
+fi
+printf 'CLEANFRAME_INIT_READY uptime='
+cut -d ' ' -f 1 /proc/uptime
+export CLEANFRAME_FB=/dev/fb0
+export CLEANFRAME_FONT=/usr/share/consolefonts/Lat15-TerminusBold16.psf
+if [ -f /etc/cleanframe-ui.script ]; then
+    /usr/bin/cleanframe-ui --font "$CLEANFRAME_FONT" --script /etc/cleanframe-ui.script
+else
+    /usr/bin/cleanframe-ui --font "$CLEANFRAME_FONT"
+fi
+result=$?
+printf 'CLEANFRAME_UI_EXIT status=%s\n' "$result"
+sync
+poweroff -f
+# PID1 must not return if the emulated platform refuses poweroff.
+while :; do sleep 3600; done

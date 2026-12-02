@@ -1,0 +1,11 @@
+{
+  "upstream_tag": "v6.1.176",
+  "source_root": "https://github.com/gregkh/linux/tree/v6.1.176/include/uapi/drm",
+  "headers_unmodified": true,
+  "license": "MIT-style permissions in each original header; notices retained",
+  "files": {
+    "drm.h": "0c0cdd010647597ad419ce1321a1a7a9f6844018121b455029cfc01b9c226d38",
+    "drm_fourcc.h": "1b4eb3f0deb7049d398e5c73d738a53fa41ead366897d1cc93e4f407da524731",
+    "drm_mode.h": "90efb544d80e159a66486ead7d8361c73834342d6b57db641c820496eb67b04a"
+  }
+}

@@ -1,0 +1,43 @@
+"""Package the stand-alone Tizen viewer under its separate application ID."""
+import argparse
+from pathlib import Path
+import tempfile
+import zipfile
+from xml.etree import ElementTree
+
+
+PROJECT = Path(__file__).resolve().parents[2]
+APP = Path(__file__).resolve().parent / "app"
+SIGNATURES = ("author-signature.xml", "signature1.xml")
+
+
+def build():
+    dest = PROJECT / "out/samsung-tv"
+    dest.mkdir(parents=True, exist_ok=True)
+    config = ElementTree.parse(APP / "config.xml").getroot()
+    app = config.find("{http://tizen.org/ns/widgets}application")
+    if app.get("id") != "CFHdmiLab1.Viewer" or app.get("package") != "CFHdmiLab1":
+        raise ValueError("Unexpected package identity")
+    files = sorted(p for p in APP.rglob("*") if p.is_file())
+    allowed = {".png", ".js", ".css", ".html", ".xml", ".txt"}
+    for path in files:
+        if path.suffix not in allowed or path.is_symlink() or path.name in SIGNATURES:
+            raise ValueError(f"Unexpected package input: {path.name}")
+    elements = ("index.html", "config.xml", "tv-backend.js", "icon.png")
+    if any(not (APP / name).is_file() for name in elements):
+        raise FileNotFoundError("Incomplete TV application")
+    name = f"CleanFrame-HDMI-{config.get('version')}-unsigned.wgt"
+    with tempfile.TemporaryDirectory(dir=dest) as scratch:
+        target = Path(scratch) / name
+        with zipfile.ZipFile(target, "w") as archive:
+            for path in files:
+                info = zipfile.ZipInfo(path.relative_to(APP).as_posix(), (2026, 1, 1, 0, 0, 0))
+                archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+        target.replace(dest / name)
+    return dest / name
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    print(build())

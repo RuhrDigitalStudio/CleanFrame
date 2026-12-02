@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "distribution": "Debian 12 bookworm",
+  "architecture": "armhf",
+  "kernel_release": "6.1.0-50-armmp",
+  "packages": [
+    {
+      "role": "kernel",
+      "filename": "linux-image-6.1.0-50-armmp_6.1.176-1_armhf.deb",
+      "version": "6.1.176-1",
+      "sha256": "ddd1d8dd0c6beabb9eb96bcfab26549eb30c63331bae31de481ffae4af0e982a",
+      "url": "https://deb.debian.org/debian/pool/main/l/linux/linux-image-6.1.0-50-armmp_6.1.176-1_armhf.deb",
+      "metadata_source": "Debian bookworm main binary-armhf Packages"
+    },
+    {
+      "role": "busybox",
+      "filename": "busybox-static_1.35.0-4+deb12u1+b1_armhf.deb",
+      "version": "1.35.0-4+deb12u1+b1",
+      "sha256": "2f68dbeaebeda49f3cde34ac421d5add85fb1c837ff7c4a4971945340d9d66ff",
+      "url": "https://deb.debian.org/debian/pool/main/b/busybox/busybox-static_1.35.0-4+deb12u1+b1_armhf.deb",
+      "metadata_source": "https://packages.debian.org/bookworm/armhf/busybox-static/download"
+    },
+    {
+      "role": "font",
+      "filename": "console-setup-linux_1.221_all.deb",
+      "version": "1.221",
+      "sha256": "65fac4777b0d36e48d90c577ba296c9ceeb051210aa1bf405925e2bf6bc6fecd",
+      "url": "https://deb.debian.org/debian/pool/main/c/console-setup/console-setup-linux_1.221_all.deb",
+      "metadata_source": "https://packages.debian.org/bookworm/all/console-setup-linux/download"
+    }
+  ]
+}

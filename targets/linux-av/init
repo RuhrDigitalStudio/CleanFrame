@@ -1,0 +1,137 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin
+if [ ! -x /bin/mount ]; then /bin/busybox --install -s /bin; fi
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /tmp /run
+if grep -q ' / squashfs ' /proc/mounts; then
+    if ! mount -t tmpfs -o mode=1777 tmpfs /tmp || ! mount -t tmpfs -o mode=0755 tmpfs /run; then
+        echo 'CLEANFRAME_RUNTIME_MOUNT_FAILED'
+        exit 1
+    fi
+    echo 'CLEANFRAME_ROOT_READ_ONLY squashfs'
+fi
+command_line=" $(cat /proc/cmdline) "
+qa_direct=
+if [ -f /etc/qa-modules ]; then
+    case "$command_line" in
+        *" cleanframe.qa=1 "*)
+            case "$command_line" in
+                *" cleanframe.direct=1 "*|*" cleanframe.direct-fixture=1 "*) qa_direct=1 ;;
+            esac
+            ;;
+    esac
+    while IFS= read -r module; do
+        case "$module" in
+            */vivid.ko) insmod "$module" n_devs=2 node_types=1,1 num_inputs=1,1 input_types=3,3 ${qa_direct:+allocators=0,0} ;;
+            */snd-aloop.ko) insmod "$module" index=0 pcm_substreams=4 ;;
+            *) insmod "$module" ;;
+        esac || echo "CFHW MODULE_ERROR $module"
+    done </etc/qa-modules
+fi
+case "$command_line" in
+    *" cleanframe.inventory=1 "*|*" cleanframe.qa=1 "*)
+        if [ -x /usr/bin/cleanframe-board-probe ]; then
+            /usr/bin/cleanframe-board-probe || echo 'CFBOARD probe_error'
+        fi
+        ;;
+esac
+set -- --live
+drm_device=
+direct=
+while IFS='=' read -r key value; do
+    [ -n "$value" ] || continue
+    case "$key" in
+        HDMI1) set -- "$@" --capture1 "$value" ;;
+        HDMI3) set -- "$@" --capture3 "$value" ;;
+        CEC) export CLEANFRAME_CEC="$value" ;;
+        CEC_SOURCE1) export CLEANFRAME_CEC_SOURCE1="$value" ;;
+        CEC_SOURCE3) export CLEANFRAME_CEC_SOURCE3="$value" ;;
+        CEC_APPLE_TV_LOGICAL) export CLEANFRAME_CEC_APPLE_TV_LOGICAL="$value" ;;
+        BACKLIGHT) export CLEANFRAME_BACKLIGHT="$value" ;;
+        HDMI_AUDIO_EXTCON) export CLEANFRAME_HDMI_AUDIO_EXTCON="$value" ;;
+        AUDIO1) export CLEANFRAME_AUDIO1="$value" ;;
+        AUDIO3) export CLEANFRAME_AUDIO3="$value" ;;
+        AUDIO_OUT) export CLEANFRAME_AUDIO_OUT="$value" ;;
+        AUDIO_PROFILE1) export CLEANFRAME_AUDIO_PROFILE1="$value" ;;
+        AUDIO_PROFILE3) export CLEANFRAME_AUDIO_PROFILE3="$value" ;;
+        AUDIO_RATE1) export CLEANFRAME_AUDIO_RATE1="$value" ;;
+        AUDIO_RATE3) export CLEANFRAME_AUDIO_RATE3="$value" ;;
+        FRAMEBUFFER) export CLEANFRAME_FB="$value" ;;
+        DRM) drm_device=$value ;;
+        DIRECT) direct=$value ;;
+    esac
+done </etc/cleanframe-hardware.conf
+qa_drm=
+case "$command_line" in
+    *" cleanframe.qa=1 "*)
+        if [ -f /etc/qa-modules ]; then
+            case "$command_line" in
+                *" cleanframe.drm=1 "*) drm_device=/dev/dri/card0; qa_drm=1 ;;
+            esac
+        fi
+        if [ -x /usr/bin/check-controls ] && [ -x /usr/bin/check-pcm ]; then
+            /usr/bin/check-controls || { echo 'CFHW CONTROLS_TEST failed'; poweroff -f; }
+            if /usr/bin/check-lifecycle >/tmp/lifecycle.log; then
+                grep '^CFLIFECYCLE SELFTEST ' /tmp/lifecycle.log
+            else
+                cat /tmp/lifecycle.log
+                echo 'CFHW LIFECYCLE_TEST failed'
+                poweroff -f
+            fi
+            /usr/bin/check-capture-color || { echo 'CFHW CAPTURE_COLOR_TEST failed'; poweroff -f; }
+            if [ -x /usr/bin/check-iec958 ]; then
+                /usr/bin/check-iec958 || { echo 'CFHW IEC958_TEST failed'; poweroff -f; }
+                /bin/sh /usr/bin/check-iec958-kernel.sh || { echo 'CFHW IEC958_KERNEL_REJECTION failed'; poweroff -f; }
+            fi
+            if /usr/bin/check-pcm; then
+                echo 'CFHW PCM_TEST passed=1 pcm_transport=snd_aloop'
+            else
+                echo 'CFHW PCM_TEST failed'
+                poweroff -f
+            fi
+            if [ -x /usr/bin/check-pcm-multichannel ]; then
+                /usr/bin/check-pcm-multichannel || { echo 'CFHW MULTICHANNEL_TEST failed'; poweroff -f; }
+            fi
+        fi
+        ;;
+esac
+if [ -n "$qa_direct" ]; then
+    if [ -z "$qa_drm" ] || ! /usr/bin/configure-direct-vivid; then
+        echo 'CFHW DIRECT_VIVID_FAILED'
+        poweroff -f
+    fi
+    case "$command_line" in *" cleanframe.direct=1 "*) direct=1 ;; *) direct=0 ;; esac
+fi
+display_device=${CLEANFRAME_FB:-/dev/fb0}
+if [ -n "$drm_device" ]; then
+    display_device=$drm_device
+    set -- "$@" --drm "$drm_device"
+fi
+if [ "$direct" = 1 ]; then set -- "$@" --direct; fi
+attempt=0
+while [ ! -c "$display_device" ] && [ "$attempt" -lt 100 ]; do
+    sleep 0.1
+    attempt=$((attempt + 1))
+done
+if [ -n "$qa_drm" ]; then
+    printf 'settings\nquit\n' >/tmp/drm-previous-display.commands
+    if ! /usr/bin/cleanframe-ui-v4l2 --fb /dev/fb0 --script /tmp/drm-previous-display.commands \
+            >/tmp/drm-previous-display.log 2>&1; then
+        cat /tmp/drm-previous-display.log
+        echo 'CFHW DRM_PREVIOUS_DISPLAY_FAILED'
+        poweroff -f
+    fi
+    echo 'CFHW DRM_PREVIOUS_DISPLAY'
+    if ! IFS= read -r action || [ "$action" != start-drm ]; then
+        echo 'CFHW DRM_START_HANDSHAKE_FAILED'
+        poweroff -f
+    fi
+fi
+echo 'CLEANFRAME_INIT_READY'
+/usr/bin/cleanframe-ui-v4l2 "$@"
+echo "CLEANFRAME_UI_EXIT status=$?"
+if [ -n "$qa_drm" ]; then sleep 8; fi
+poweroff -f
+while :; do sleep 3600; done

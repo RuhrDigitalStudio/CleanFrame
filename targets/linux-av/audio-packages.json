@@ -1,0 +1,37 @@
+[
+  {
+    "name": "alsa-utils",
+    "version": "1.2.8-1",
+    "filename": "alsa-utils_1.2.8-1_armhf.deb",
+    "url": "https://deb.debian.org/debian/pool/main/a/alsa-utils/alsa-utils_1.2.8-1_armhf.deb",
+    "sha256": "a58b3956cc100c13d41aa3dce4b96a2b2bb822ab0aaab1a88e6679ce017c888a"
+  },
+  {
+    "name": "libasound2",
+    "version": "1.2.8-1+b1",
+    "filename": "libasound2_1.2.8-1+b1_armhf.deb",
+    "url": "https://deb.debian.org/debian/pool/main/a/alsa-lib/libasound2_1.2.8-1+b1_armhf.deb",
+    "sha256": "97718ff5e552c9a7b9e77e8debbe219b0068a9ab5dcabedd0800c69dd8f0eb96"
+  },
+  {
+    "name": "libasound2-data",
+    "version": "1.2.8-1",
+    "filename": "libasound2-data_1.2.8-1_all.deb",
+    "url": "https://deb.debian.org/debian/pool/main/a/alsa-lib/libasound2-data_1.2.8-1_all.deb",
+    "sha256": "fe0780d2d3674b2977e0acb0d48b448ad72ba1642564b7dc537f55e839984c2d"
+  },
+  {
+    "name": "libc6",
+    "version": "2.36-9+deb12u14",
+    "filename": "libc6_2.36-9+deb12u14_armhf.deb",
+    "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6_2.36-9+deb12u14_armhf.deb",
+    "sha256": "758c68b92654747025b48476a45c315bf16df1321224abdd9be672bfd120be45"
+  },
+  {
+    "name": "libsamplerate0",
+    "version": "0.2.2-3",
+    "filename": "libsamplerate0_0.2.2-3_armhf.deb",
+    "url": "https://deb.debian.org/debian/pool/main/libs/libsamplerate/libsamplerate0_0.2.2-3_armhf.deb",
+    "sha256": "41a9b83ccf8f17dc6eee9bc2855ff57d54afc5422bf0f0dc7522f9199675b9d8"
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "name": "libzstd1",
+    "filename": "libzstd1_1.5.4+dfsg2-5+deb12u1_armhf.deb",
+    "sha256": "bc0530da7bdd1aa01ac6ff616e547c27a650e6f683a9d11b2d7d454fbc593e03",
+    "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/libzstd1_1.5.4+dfsg2-5+deb12u1_armhf.deb",
+    "index": "bookworm-security-Packages.xz"
+  },
+  {
+    "name": "liblz4-1",
+    "filename": "liblz4-1_1.9.4-1_armhf.deb",
+    "sha256": "a646819a654404c38c219f5df4504ba1c214326daca6a00ce4ad9bb073447fbd",
+    "url": "https://deb.debian.org/debian/pool/main/l/lz4/liblz4-1_1.9.4-1_armhf.deb",
+    "index": "bookworm-Packages.xz"
+  },
+  {
+    "name": "liblzo2-2",
+    "filename": "liblzo2-2_2.10-2_armhf.deb",
+    "sha256": "2781d0fd6c8073bc4c4f44b9ebb2b6aeadb620a3769ac559ef1b48734f70468a",
+    "url": "https://deb.debian.org/debian/pool/main/l/lzo2/liblzo2-2_2.10-2_armhf.deb",
+    "index": "bookworm-Packages.xz"
+  },
+  {
+    "name": "squashfs-tools",
+    "filename": "squashfs-tools_4.5.1-1_armhf.deb",
+    "sha256": "9d50caf3e63700eaaf5d6c3b7eaf6c2956224c6a13b15133c4c16a4da2934fef",
+    "url": "https://deb.debian.org/debian/pool/main/s/squashfs-tools/squashfs-tools_4.5.1-1_armhf.deb",
+    "index": "bookworm-Packages.xz"
+  },
+  {
+    "name": "liblzma5",
+    "filename": "liblzma5_5.4.1-1+deb12u2_armhf.deb",
+    "sha256": "e18aee5a45b59f2f85f9aa2518b0bb5964b1ddce86c926297d9688652415d6d3",
+    "url": "https://deb.debian.org/debian-security/pool/updates/main/x/xz-utils/liblzma5_5.4.1-1+deb12u2_armhf.deb",
+    "index": "bookworm-security-Packages.xz"
+  },
+  {
+    "name": "zlib1g",
+    "filename": "zlib1g_1.2.13.dfsg-1+deb12u1_armhf.deb",
+    "sha256": "f89b0b4ba995263396346c45659733e8a0cb7fb7ab23822807f73c1694a055da",
+    "url": "https://deb.debian.org/debian-security/pool/updates/main/z/zlib/zlib1g_1.2.13.dfsg-1+deb12u1_armhf.deb",
+    "index": "bookworm-security-Packages.xz"
+  },
+  {
+    "name": "libgcc-s1",
+    "filename": "libgcc-s1_12.2.0-14+deb12u1_armhf.deb",
+    "sha256": "f58562bf01efd6112b914182147ee149e0d4c90869046e31844da8803669eeb3",
+    "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_armhf.deb",
+    "index": "bookworm-Packages.xz"
+  }
+]

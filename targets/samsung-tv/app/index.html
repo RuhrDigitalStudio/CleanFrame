@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>CleanFrame · Quellen</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <main id="choices" class="choices" aria-label="Quellenwahl">
+    <header class="header">
+      <h1>Quellen</h1>
+      <span class="brand">CleanFrame</span>
+    </header>
+    <div id="sources" class="sources" aria-label="HDMI-Quellen">
+      <button class="source is-focused" id="source-1" data-port="1" type="button" aria-label="Apple TV, HDMI 1">
+        <span class="port">HDMI 1</span>
+        <span class="source-art apple-art" aria-hidden="true">
+          <img src="apple-source.png" alt="" width="512" height="448">
+        </span>
+        <span class="source-name">Apple TV</span>
+        <span id="status-1" class="source-status">HDMI 1</span>
+      </button>
+      <button class="source" id="source-3" data-port="3" type="button" aria-label="Switch / Wii, HDMI 3">
+        <span class="port">HDMI 3</span>
+        <span class="source-art console-art" aria-hidden="true">
+          <img src="console-source.png" alt="" width="512" height="448">
+        </span>
+        <span class="source-name">Switch / Wii</span>
+        <span id="status-3" class="source-status">HDMI 3</span>
+      </button>
+    </div>
+    <p id="menu-status" class="menu-status" role="status" aria-live="polite">Quellen werden geprüft …</p>
+    <footer id="menu-help" class="menu-help"><span>← → <span class="help-label">Auswählen</span></span><span>OK <span class="help-label">Öffnen</span></span></footer>
+  </main>
+  <div id="source-hint" class="source-hint" role="status" hidden></div>
+  <section id="video-notice" class="video-notice" role="status" aria-live="polite" hidden>
+    <h2 id="notice-title"></h2>
+    <p id="notice-detail"></p>
+    <button id="return-to-choices" type="button">Zur Quellenwahl</button>
+  </section>
+  <script src="tv-backend.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

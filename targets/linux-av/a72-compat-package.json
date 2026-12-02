@@ -1,0 +1,12 @@
+{
+  "name": "linux-image-6.1.0-50-arm64",
+  "version": "6.1.176-1",
+  "architecture": "arm64",
+  "kernel_release": "6.1.0-50-arm64",
+  "filename": "linux-image-6.1.0-50-arm64_6.1.176-1_arm64.deb",
+  "url": "https://deb.debian.org/debian-security/pool/updates/main/l/linux-signed-arm64/linux-image-6.1.0-50-arm64_6.1.176-1_arm64.deb",
+  "sha256": "914f75b57a8e165d85fb910c3e2dcc7000a05a9fea3f42f90b26e8dd590d5f06",
+  "metadata_source": "https://deb.debian.org/debian-security/dists/bookworm-security/main/binary-arm64/Packages.xz",
+  "apt_release_signature_verified": false,
+  "scope": "Stock Debian AArch64 kernel with COMPAT for QEMU only; not a Samsung kernel or BSP"
+}

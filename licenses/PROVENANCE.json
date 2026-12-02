@@ -1,0 +1,84 @@
+{
+  "scope": "third-party target notices only; images and program sources unchanged",
+  "font_package": {
+    "filename": "console-setup-linux_1.221_all.deb",
+    "sha256": "65fac4777b0d36e48d90c577ba296c9ceeb051210aa1bf405925e2bf6bc6fecd",
+    "font_path": "usr/share/consolefonts/Lat15-TerminusBold16.psf",
+    "font_sha256": "6da0a4f727b56e1752e7ca2f4f9fe220d2e671c8430f942dfa476077e58cc8a9",
+    "documentation_symlink": "usr/share/doc/console-setup-linux -> keyboard-configuration"
+  },
+  "matching_documentation_package": {
+    "url": "https://deb.debian.org/debian/pool/main/c/console-setup/keyboard-configuration_1.221_all.deb",
+    "bytes": 416016,
+    "sha256": "d410789d702346e3fee560d1a32ecc850dcbba343ac3983ed713feb0873a8d4a",
+    "retrieval": "archive verified in memory; only license text written"
+  },
+  "files": {
+    "linux/COPYING": {
+      "component": "Linux",
+      "version": "6.12.117",
+      "origin": "builder original source linux-6.12.117/COPYING",
+      "bytes": 496,
+      "sha256": "fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0"
+    },
+    "linux/GPL-2.0": {
+      "component": "Linux",
+      "version": "6.12.117",
+      "origin": "builder original source linux-6.12.117/LICENSES/preferred/GPL-2.0",
+      "bytes": 18729,
+      "sha256": "f6b78c087c3ebdf0f3c13415070dd480a3f35d8fc76f3d02180a407c1c812f79"
+    },
+    "linux/Linux-syscall-note": {
+      "component": "Linux",
+      "version": "6.12.117",
+      "origin": "builder original source linux-6.12.117/LICENSES/exceptions/Linux-syscall-note",
+      "bytes": 1258,
+      "sha256": "8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f"
+    },
+    "busybox/LICENSE": {
+      "component": "BusyBox",
+      "version": "1.37.0",
+      "origin": "builder original source busybox-1.37.0/LICENSE",
+      "bytes": 18348,
+      "sha256": "bbfc9843646d483c334664f651c208b9839626891d8f17604db2146962f43548"
+    },
+    "musl/COPYRIGHT-1.2.5": {
+      "component": "musl",
+      "version": "1.2.5",
+      "origin": "https://git.musl-libc.org/cgit/musl/plain/COPYRIGHT?h=v1.2.5",
+      "version_verified_from": "Bootlin armv7-eabihf--musl--stable-2024.05-1 README.txt and summary.csv on builder",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "font/console-setup-1.221-copyright": {
+      "component": "console-setup-linux",
+      "version": "1.221",
+      "origin": "keyboard-configuration_1.221_all.deb: usr/share/doc/keyboard-configuration/copyright",
+      "scope": "full verbatim copyright shared by console-setup binary packages",
+      "bytes": 3958,
+      "sha256": "9aed29abee9d52d714b393c54a3394dba936694091a984b6d367fbb68cc5547c"
+    },
+    "font/Terminus-Font-OFL-1.1.txt": {
+      "component": "Terminus Font",
+      "version": "as distributed in console-setup 1.221",
+      "origin": "keyboard-configuration_1.221_all.deb: usr/share/doc/keyboard-configuration/copyright.fonts.gz",
+      "scope": "verbatim complete Terminus section, from == ter-u12b.bdf up to next font section",
+      "bytes": 4657,
+      "sha256": "c5aecee192f48b9d736f52516dfd4fde776be2fd7b5ae37067fa73cd5843efa2"
+    },
+    "gcc-runtime/COPYING.RUNTIME": {
+      "component": "GCC runtime support",
+      "version": "13.3.0",
+      "origin": "https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.3.0/COPYING.RUNTIME",
+      "bytes": 3324,
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    "gcc-runtime/COPYING3": {
+      "component": "GCC runtime support",
+      "version": "13.3.0",
+      "origin": "https://github.com/gcc-mirror/gcc/blob/releases/gcc-13.3.0/COPYING3",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+configs/init text eol=lf
+*.config text eol=lf
+*_defconfig text eol=lf
+/licenses/** -text -whitespace
+/targets/linux-av/init text eol=lf
